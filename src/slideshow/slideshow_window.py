@@ -1,11 +1,17 @@
-"""Fullscreen image rendering window with keyboard control and hover toolbar."""
+"""Fullscreen image rendering window with keyboard control and hover toolbar.
+
+Glassmorphism UI: blue→cyan gradient background when no image is loaded,
+semi-transparent white toolbar when image is displayed.
+"""
 from __future__ import annotations
 import logging
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeyEvent, QPixmap
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout, QPushButton, QWidget
-
+from PySide6.QtWidgets import (
+    QLabel, QVBoxLayout, QHBoxLayout, QPushButton, QWidget,
+)
 from slideshow.controller import PlaybackController, State
+from slideshow.styles import SLIDESHOW_QSS
 
 log = logging.getLogger(__name__)
 
@@ -15,34 +21,46 @@ SUPPORTED_FORMATS = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
 
 
 class SlideshowWindow(QWidget):
+    """Fullscreen image viewer with hover toolbar and gradient fallback."""
+
     # Emitted when user requests exit (ESC, Q, double-click, exit button).
-    # App listens to this signal to show ConfigWindow.
     exited = Signal()
 
     def __init__(self, controller: PlaybackController, parent=None):
         super().__init__(parent)
         self._controller = controller
         self.setWindowTitle("Picture Slideshow")
-        self.setStyleSheet("background-color: black;")
+        self.setObjectName("slideshowRoot")
 
-        # Image label fills the whole window
+        # Image label fills the whole window (transparent so gradient shows when empty)
         self._label = QLabel(self)
         self._label.setAlignment(Qt.AlignCenter)
-        self._label.setStyleSheet("background-color: black;")
+        self._label.setStyleSheet("background-color: transparent;")
 
-        # Toolbar (initially hidden, floats on top)
-        self._toolbar = QWidget(self)
-        self._toolbar.setStyleSheet(
-            "background-color: rgba(0, 0, 0, 180);"
-            "color: white;"
-            "padding: 8px;"
+        # Loading card (shown when no image is ready)
+        self._loading_card = QLabel("📷\n正在加载图片...", self)
+        self._loading_card.setObjectName("loadingCard")
+        self._loading_card.setAlignment(Qt.AlignCenter)
+        self._loading_card.setStyleSheet(
+            "background: rgba(255, 255, 255, 0.12);"
+            "border: 1px solid rgba(255, 255, 255, 0.25);"
+            "border-radius: 10px;"
+            "color: rgba(255, 255, 255, 0.90);"
+            "font-size: 13px;"
+            "font-weight: 500;"
         )
-        toolbar_layout = QHBoxLayout(self._toolbar)
-        toolbar_layout.setContentsMargins(20, 0, 20, 0)
+        self._loading_card.hide()
 
-        self._btn_pause = QPushButton("暂停", self._toolbar)
-        self._btn_prev = QPushButton("上一张", self._toolbar)
-        self._btn_next = QPushButton("下一张", self._toolbar)
+        # Top glass toolbar (initially hidden, floats on top)
+        self._toolbar = QWidget(self)
+        self._toolbar.setObjectName("toolbar")
+        toolbar_layout = QHBoxLayout(self._toolbar)
+        toolbar_layout.setContentsMargins(12, 6, 12, 6)
+        toolbar_layout.setSpacing(8)
+
+        self._btn_pause = QPushButton("⏸ 暂停", self._toolbar)
+        self._btn_prev = QPushButton("← 上一张", self._toolbar)
+        self._btn_next = QPushButton("下一张 →", self._toolbar)
         self._btn_exit = QPushButton("退出", self._toolbar)
         toolbar_layout.addWidget(self._btn_pause)
         toolbar_layout.addWidget(self._btn_prev)
@@ -51,10 +69,14 @@ class SlideshowWindow(QWidget):
         toolbar_layout.addWidget(self._btn_exit)
         self._toolbar.hide()
 
-        # Layout
-        root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.addWidget(self._label)
+        # Status text (bottom)
+        self._status_text = QLabel(self)
+        self._status_text.setObjectName("statusText")
+        self._status_text.setAlignment(Qt.AlignCenter)
+        self._status_text.hide()
+
+        # Apply QSS
+        self.setStyleSheet(SLIDESHOW_QSS)
 
         # Timer to auto-hide toolbar
         self._hide_timer = QTimer(self)
@@ -107,8 +129,20 @@ class SlideshowWindow(QWidget):
         self.exit_fullscreen()
 
     def resizeEvent(self, event) -> None:
-        # Reposition toolbar at top
-        self._toolbar.setGeometry(0, 0, self.width(), TOOLBAR_HEIGHT)
+        # Reposition toolbar at top, loading card centered, status at bottom
+        self._toolbar.setGeometry(
+            (self.width() - 400) // 2, 16, 400, TOOLBAR_HEIGHT - 30
+        )
+        card_size = 280
+        self._loading_card.setGeometry(
+            (self.width() - card_size) // 2,
+            (self.height() - 140) // 2,
+            card_size, 140,
+        )
+        self._label.setGeometry(0, 0, self.width(), self.height())
+        self._status_text.setGeometry(
+            0, self.height() - 32, self.width(), 20
+        )
         self._render_current()
         super().resizeEvent(event)
 
@@ -121,10 +155,14 @@ class SlideshowWindow(QWidget):
     def _toggle_pause(self) -> None:
         if self._controller.state == State.PLAYING:
             self._controller.pause()
-            self._btn_pause.setText("继续")
+            self._btn_pause.setText("▶ 继续")
+            self._btn_pause.setObjectName("pauseActive")
         else:
             self._controller.play()
-            self._btn_pause.setText("暂停")
+            self._btn_pause.setText("⏸ 暂停")
+            self._btn_pause.setObjectName("")
+        # Re-apply stylesheet so pauseActive selector picks up
+        self.setStyleSheet(SLIDESHOW_QSS)
 
     def _on_index_changed(self, _index: int) -> None:
         self._render_current()
@@ -132,12 +170,26 @@ class SlideshowWindow(QWidget):
     def _render_current(self) -> None:
         pix = self._controller.current_pixmap()
         if pix is None or pix.isNull():
+            # No image → show loading card on gradient background
+            self._label.clear()
+            self._label.setStyleSheet("background-color: transparent;")
+            self._loading_card.show()
+            self._status_text.hide()
             return
-        # Stretch to full window (1:1 design — no aspect preservation)
+        # Image ready → hide loading card, fill window with scaled image
+        self._loading_card.hide()
         scaled = pix.scaled(
             self.size(),
             Qt.IgnoreAspectRatio,
             Qt.SmoothTransformation,
         )
         self._label.setPixmap(scaled)
-        self._label.setGeometry(0, 0, self.width(), self.height())
+        self._label.setStyleSheet("background-color: black;")
+        # Update status text
+        total = len(self._controller.playlist)
+        idx = self._controller.current_index + 1
+        if total > 0:
+            self._status_text.setText(
+                f"{idx} / {total} · 间隔 {self._controller.interval_seconds} 秒 · 按 ESC 退出"
+            )
+            self._status_text.show()

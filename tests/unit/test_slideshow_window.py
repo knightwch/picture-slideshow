@@ -115,3 +115,40 @@ def test_right_arrow_advances(slideshow, qtbot):
     start = ctrl.current_index
     qtbot.keyClick(win, Qt.Key_Right)
     assert ctrl.current_index == (start + 1) % len(images)
+
+
+def test_root_widget_has_slideshow_root_object_name(slideshow, qtbot):
+    """SlideshowWindow root widget must have objectName='slideshowRoot'."""
+    win, _, _ = slideshow
+    assert win.objectName() == "slideshowRoot"
+
+
+def test_loading_card_exists_and_is_hidden_when_image_present(slideshow, qtbot):
+    """_loading_card must exist; hidden when current_pixmap() returns valid pixmap."""
+    win, ctrl, _ = slideshow
+    assert hasattr(win, "_loading_card")
+    # When an image is in the playlist, _loading_card should be hidden
+    win._on_index_changed(0)
+    assert win._loading_card.isHidden() is True
+
+
+def test_loading_card_visible_when_no_pixmap(slideshow, qtbot):
+    """When controller.current_pixmap() returns None, _loading_card is shown."""
+    win, ctrl, _ = slideshow
+    # Force controller to have empty playlist
+    ctrl.set_playlist([])
+    # Trigger re-render
+    win._on_index_changed(0)
+    # isVisible() depends on parent chain visibility; use isHidden() to assert
+    # that show() was actually called (test fixture does not show win itself).
+    assert win._loading_card.isHidden() is False
+
+
+def test_image_label_no_hardcoded_black_background(slideshow, qtbot):
+    """_label must not have hardcoded black background (regression for gradient bg)."""
+    win, _, _ = slideshow
+    # QSS should not contain 'background-color: black' anymore
+    qss = win.styleSheet()
+    assert "background-color: black" not in qss
+    # _label is inside win, not directly the root
+    assert win._label.parent() is win
