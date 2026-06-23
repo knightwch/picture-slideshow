@@ -27,3 +27,12 @@ pyinstaller slideshow.spec
 ## 配置文件位置
 
 `%APPDATA%\PictureSlideshow\config.json`
+
+## 打包为单 exe
+
+```bash
+pip install pyinstaller
+py -3.14 -m PyInstaller slideshow.spec
+```
+
+产物：`dist/picture-slideshow.exe`（约 80-100MB），双击即可运行。
