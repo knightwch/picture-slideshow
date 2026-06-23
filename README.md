@@ -54,7 +54,7 @@ py -3.14 -m pytest -v
 py -3.14 -m PyInstaller slideshow.spec
 ```
 
-产物：`dist/picture-slideshow.exe`（约 235MB），双击即可运行。
+产物：`dist/picture-slideshow.exe`（约 47MB），双击即可运行。
 
 ## 快捷键（播放中）
 
@@ -66,10 +66,79 @@ py -3.14 -m PyInstaller slideshow.spec
 | `←` | 上一张 |
 | 鼠标移到顶部 | 显示控件栏 |
 
-## 配置文件位置
+## 首次运行后如何修改配置
 
-- 配置：`%APPDATA%\PictureSlideshow\config.json`
+应用启动后，所有配置自动保存到本地。你可以用 **3 种方式** 修改：
+
+### 方式 1：图形界面（推荐）
+
+正常退出全屏（按 `ESC` / `Q` / 双击，或点控件栏"退出"按钮）后，会回到配置窗口：
+
+- 工具栏：添加文件 / 添加文件夹 / 上移 / 下移 / 删除 / 清空
+- 间隔 SpinBox：直接修改（1-3600 秒）
+- 列表项拖拽或上下箭头调整顺序
+- 修改后 **立即自动保存**，无需手动操作
+
+### 方式 2：直接编辑 JSON 文件
+
+配置文件路径：
+
+```
+%APPDATA%\PictureSlideshow\config.json
+```
+
+打开资源管理器，地址栏粘贴上面的路径回车就能看到。文件内容示例：
+
+```json
+{
+  "version": 1,
+  "playlist": [
+    "C:\\Users\\你的用户名\\Pictures\\photo1.jpg",
+    "D:\\广告素材\\ad-1920x1080.png"
+  ],
+  "interval_seconds": 5,
+  "last_index": 0
+}
+```
+
+字段说明：
+
+| 字段 | 含义 |
+|---|---|
+| `playlist` | 图片绝对路径列表（顺序即播放顺序） |
+| `interval_seconds` | 切换间隔（秒），范围 1-3600 |
+| `last_index` | 上次播放到的索引（重启后从这里继续） |
+| `version` | 配置格式版本（当前为 1） |
+
+**编辑步骤：**
+
+1. **关闭应用**（重要！编辑前必须先关闭，否则会被覆盖）
+2. 用记事本 / VSCode 打开 `config.json`
+3. 修改 `playlist` 路径、`interval_seconds` 或 `last_index`
+4. 保存
+5. 重新启动应用，新配置生效
+
+### 方式 3：重置配置
+
+如果想清空所有配置重新开始：
+
+1. 关闭应用
+2. 删除整个目录：`%APPDATA%\PictureSlideshow`
+3. 重新启动应用 → 显示空配置窗口
+
+### 日志位置
+
 - 日志：`%APPDATA%\PictureSlideshow\logs\app.log`（轮转 3 个备份，单文件 5MB）
+
+如果应用异常，查看此文件获取详细错误信息。
+
+### 配置文件损坏恢复
+
+如果 `config.json` 被损坏（例如手动编辑出错）：
+
+- 应用启动时会自动备份损坏文件为 `config.json.bak.YYYYMMDD-HHMMSS`
+- 然后用默认空配置启动（不会崩溃）
+- 你可以重新添加图片，或用备份文件恢复
 
 ## 支持的图片格式
 
