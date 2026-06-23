@@ -1,4 +1,7 @@
-"""Configuration window: manage playlist, interval, and start playback."""
+"""Configuration window: manage playlist, interval, and start playback.
+
+Glassmorphism UI: blue→cyan gradient background + semi-transparent white panels.
+"""
 from __future__ import annotations
 import logging
 from pathlib import Path
@@ -8,11 +11,12 @@ from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QListWidget, QListWidgetItem, QPushButton, QSpinBox,
-    QFileDialog, QLabel, QStatusBar, QToolBar, QMessageBox,
+    QFileDialog, QLabel, QStatusBar, QMessageBox,
 )
 from slideshow.config import Config
 from slideshow.config_store import ConfigStore
 from slideshow.controller import PlaybackController
+from slideshow.styles import CONFIG_QSS
 
 log = logging.getLogger(__name__)
 
@@ -38,35 +42,63 @@ class ConfigWindow(QMainWindow):
         self.resize(800, 600)
 
         central = QWidget(self)
+        central.setObjectName("configRoot")
         self.setCentralWidget(central)
         layout = QVBoxLayout(central)
+        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setSpacing(12)
 
-        # Toolbar
-        toolbar = QToolBar("操作", self)
-        self.addToolBar(toolbar)
-        self._act_add_files = toolbar.addAction("添加文件")
-        self._act_add_folder = toolbar.addAction("添加文件夹")
-        self._act_move_up = toolbar.addAction("上移")
-        self._act_move_down = toolbar.addAction("下移")
-        self._act_remove = toolbar.addAction("删除")
-        self._act_clear = toolbar.addAction("清空")
+        # --- Toolbar (custom glass panel; replaces QToolBar) ---
+        self._toolbar_panel = QWidget(central)
+        self._toolbar_panel.setObjectName("toolbarPanel")
+        toolbar_layout = QHBoxLayout(self._toolbar_panel)
+        toolbar_layout.setContentsMargins(12, 8, 12, 8)
+        toolbar_layout.setSpacing(8)
 
-        self._act_add_files.triggered.connect(self._on_add_files)
-        self._act_add_folder.triggered.connect(self._on_add_folder)
-        self._act_move_up.triggered.connect(self._on_move_up)
-        self._act_move_down.triggered.connect(self._on_move_down)
-        self._act_remove.triggered.connect(self._on_remove)
-        self._act_clear.triggered.connect(self._on_clear)
+        self._act_add_files = QPushButton("＋ 添加文件", self._toolbar_panel)
+        self._act_add_folder = QPushButton("📁 添加文件夹", self._toolbar_panel)
+        self._act_move_up = QPushButton("↑ 上移", self._toolbar_panel)
+        self._act_move_down = QPushButton("↓ 下移", self._toolbar_panel)
+        self._act_remove = QPushButton("✕ 删除", self._toolbar_panel)
+        self._act_clear = QPushButton("⊘ 清空", self._toolbar_panel)
+        for btn in (
+            self._act_add_files, self._act_add_folder,
+            self._act_move_up, self._act_move_down,
+            self._act_remove, self._act_clear,
+        ):
+            toolbar_layout.addWidget(btn)
+        toolbar_layout.addStretch(1)
 
-        # List widget
-        self._list_widget = QListWidget(self)
+        self._btn_start = QPushButton("▶ 开始播放", self._toolbar_panel)
+        self._btn_start.setObjectName("primaryCta")
+        toolbar_layout.addWidget(self._btn_start)
+
+        self._act_add_files.clicked.connect(self._on_add_files)
+        self._act_add_folder.clicked.connect(self._on_add_folder)
+        self._act_move_up.clicked.connect(self._on_move_up)
+        self._act_move_down.clicked.connect(self._on_move_down)
+        self._act_remove.clicked.connect(self._on_remove)
+        self._act_clear.clicked.connect(self._on_clear)
+        self._btn_start.clicked.connect(self._on_start)
+
+        layout.addWidget(self._toolbar_panel)
+
+        # --- List panel (glass card wrapping QListWidget) ---
+        self._list_panel = QWidget(central)
+        self._list_panel.setObjectName("listPanel")
+        list_layout = QVBoxLayout(self._list_panel)
+        list_layout.setContentsMargins(8, 8, 8, 8)
+
+        self._list_widget = QListWidget(self._list_panel)
         self._list_widget.setIconSize(QSize(64, 64))
         self._list_widget.setSelectionMode(QListWidget.ExtendedSelection)
         self._list_widget.setDragDropMode(QListWidget.InternalMove)
         self._list_widget.model().rowsMoved.connect(self._on_rows_reordered)
-        layout.addWidget(self._list_widget)
+        list_layout.addWidget(self._list_widget)
 
-        # Bottom: interval + start
+        layout.addWidget(self._list_panel, 1)
+
+        # --- Bottom: interval + status bar ---
         bottom = QHBoxLayout()
         bottom.addWidget(QLabel("间隔 (秒):"))
         self._interval_spin = QSpinBox(self)
@@ -75,13 +107,13 @@ class ConfigWindow(QMainWindow):
         self._interval_spin.valueChanged.connect(self._on_interval_changed)
         bottom.addWidget(self._interval_spin)
         bottom.addStretch(1)
-        self._btn_start = QPushButton("开始播放", self)
-        self._btn_start.clicked.connect(self._on_start)
-        bottom.addWidget(self._btn_start)
         layout.addLayout(bottom)
 
         # Status bar
         self.setStatusBar(QStatusBar(self))
+
+        # Apply QSS
+        self.setStyleSheet(CONFIG_QSS)
 
         # Populate list
         self._refresh_list()
@@ -167,7 +199,6 @@ class ConfigWindow(QMainWindow):
         row = self._list_widget.currentRow()
         if row <= 0:
             return
-        # Swap with previous; the displaced previous item now sits at `row`
         current = self._list_widget.takeItem(row)
         self._list_widget.insertItem(row - 1, current)
         self._list_widget.setCurrentRow(row)

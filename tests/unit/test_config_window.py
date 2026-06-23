@@ -60,3 +60,33 @@ def test_interval_spinbox_updates_config(cfg_window, qtbot):
     win._interval_spin.setValue(10)
     win._on_interval_changed(10)
     assert cfg.interval_seconds == 10
+
+
+def test_toolbar_panel_exists_with_object_name(cfg_window, qtbot):
+    """ConfigWindow must have a custom toolbarPanel widget (not QToolBar)."""
+    from PySide6.QtWidgets import QWidget
+    win, _, _, _, _ = cfg_window
+    assert hasattr(win, "_toolbar_panel")
+    assert isinstance(win._toolbar_panel, QWidget)
+    assert win._toolbar_panel.objectName() == "toolbarPanel"
+
+
+def test_start_button_has_primary_cta_object_name(cfg_window, qtbot):
+    """The '开始播放' button must be tagged with #primaryCta for QSS."""
+    win, _, _, _, _ = cfg_window
+    assert win._btn_start.objectName() == "primaryCta"
+
+
+def test_list_panel_wraps_list_widget(cfg_window, qtbot):
+    """_list_widget must be inside _list_panel container with #listPanel."""
+    win, _, _, _, _ = cfg_window
+    assert hasattr(win, "_list_panel")
+    assert win._list_panel.objectName() == "listPanel"
+    # _list_widget is a child of _list_panel
+    assert win._list_widget.parent() is win._list_panel
+
+
+def test_central_widget_has_config_root_object_name(cfg_window, qtbot):
+    """centralWidget must have objectName='configRoot' for gradient bg."""
+    win, _, _, _, _ = cfg_window
+    assert win.centralWidget().objectName() == "configRoot"
