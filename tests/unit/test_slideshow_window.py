@@ -1,4 +1,4 @@
-"""Tests for SlideshowWindow: keyboard shortcuts + pixmap rendering."""
+"""Tests for SlideshowWindow: keyboard shortcuts + pixmap rendering + exit signal."""
 from pathlib import Path
 from unittest.mock import MagicMock
 import pytest
@@ -44,6 +44,60 @@ def test_esc_key_exits_fullscreen(slideshow, qtbot):
     qtbot.waitExposed(win)
     qtbot.keyClick(win, Qt.Key_Escape)
     assert not win.isFullScreen()
+
+
+def test_esc_key_emits_exited_signal(slideshow, qtbot):
+    """Regression: ESC must emit `exited` so App can show ConfigWindow."""
+    win, _, _ = slideshow
+    received = []
+    win.exited.connect(lambda: received.append(True))
+
+    win.show_fullscreen()
+    qtbot.waitExposed(win)
+    qtbot.keyClick(win, Qt.Key_Escape)
+
+    assert received == [True]
+
+
+def test_q_key_emits_exited_signal(slideshow, qtbot):
+    win, _, _ = slideshow
+    received = []
+    win.exited.connect(lambda: received.append(True))
+
+    win.show_fullscreen()
+    qtbot.waitExposed(win)
+    qtbot.keyClick(win, Qt.Key_Q)
+
+    assert received == [True]
+
+
+def test_double_click_emits_exited_signal(slideshow, qtbot):
+    win, _, _ = slideshow
+    received = []
+    win.exited.connect(lambda: received.append(True))
+
+    win.show_fullscreen()
+    qtbot.waitExposed(win)
+    from PySide6.QtCore import QEvent, QPointF
+    from PySide6.QtGui import QMouseEvent
+    click = QMouseEvent(
+        QEvent.MouseButtonDblClick,
+        QPointF(100, 100),
+        Qt.LeftButton, Qt.LeftButton, Qt.NoModifier,
+    )
+    win.mouseDoubleClickEvent(click)
+
+    assert received == [True]
+
+
+def test_exit_button_emits_exited_signal(slideshow, qtbot):
+    win, _, _ = slideshow
+    received = []
+    win.exited.connect(lambda: received.append(True))
+
+    win._btn_exit.click()
+
+    assert received == [True]
 
 
 def test_space_key_pauses(slideshow, qtbot):

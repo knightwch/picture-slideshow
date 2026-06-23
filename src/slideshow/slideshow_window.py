@@ -1,7 +1,7 @@
 """Fullscreen image rendering window with keyboard control and hover toolbar."""
 from __future__ import annotations
 import logging
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeyEvent, QPixmap
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout, QPushButton, QWidget
 
@@ -15,6 +15,10 @@ SUPPORTED_FORMATS = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
 
 
 class SlideshowWindow(QWidget):
+    # Emitted when user requests exit (ESC, Q, double-click, exit button).
+    # App listens to this signal to show ConfigWindow.
+    exited = Signal()
+
     def __init__(self, controller: PlaybackController, parent=None):
         super().__init__(parent)
         self._controller = controller
@@ -73,7 +77,9 @@ class SlideshowWindow(QWidget):
         self._on_index_changed(self._controller.current_index)
 
     def exit_fullscreen(self) -> None:
+        """User requested exit. Notify App (via signal) BEFORE hiding."""
         self._controller.stop()
+        self.exited.emit()
         self.showNormal()
         self.hide()
 

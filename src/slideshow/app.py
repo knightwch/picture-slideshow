@@ -41,7 +41,10 @@ class App:
             on_start_playback=self._start_playback,
         )
         self._slideshow_window = SlideshowWindow(controller=self._controller)
-        self._slideshow_window.destroyed.connect(self._on_slideshow_closed)
+        # Listen to `exited` (user pressed ESC/Q/双击/退出按钮) NOT `destroyed`
+        # because hide() does not emit destroyed. Otherwise ConfigWindow
+        # would never reappear after user exits fullscreen.
+        self._slideshow_window.exited.connect(self._on_slideshow_closed)
 
     def run(self) -> int:
         if not self._config.playlist:
