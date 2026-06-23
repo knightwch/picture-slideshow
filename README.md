@@ -46,7 +46,7 @@ dist\picture-slideshow.exe
 py -3.14 -m pytest -v
 ```
 
-当前测试：39 passed（34 单元 + 5 集成）
+当前测试：55 passed（50 单元 + 5 集成）
 
 ## 打包为单 exe
 
@@ -55,6 +55,14 @@ py -3.14 -m PyInstaller slideshow.spec
 ```
 
 产物：`dist/picture-slideshow.exe`（约 47MB），双击即可运行。
+
+## v0.2.0 视觉升级
+
+应用玻璃态 (Glassmorphism) 设计 + 蓝青渐变 (`#2193b0 → #6dd5ed`)：
+
+- **ConfigWindow**：蓝青渐变背景，玻璃态工具栏 / 列表面板 / 按钮
+- **SlideshowWindow**：无图时显示渐变背景 + 📷 加载卡片；播放时玻璃态控件栏
+- 圆角统一 8-12px，半透明白色面板
 
 ## 快捷键（播放中）
 
