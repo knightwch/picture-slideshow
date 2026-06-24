@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 from slideshow.config import Config
 from slideshow.config_store import ConfigStore
 from slideshow.controller import PlaybackController
+from slideshow.icon import get_icon_path
 from slideshow.styles import CONFIG_QSS
 
 log = logging.getLogger(__name__)
@@ -40,6 +41,7 @@ class ConfigWindow(QMainWindow):
         self._on_start_playback = on_start_playback
 
         self.setWindowTitle("图片轮播 - 配置")
+        self.setWindowIcon(QIcon(str(get_icon_path())))
         self.resize(800, 600)
 
         central = QWidget(self)

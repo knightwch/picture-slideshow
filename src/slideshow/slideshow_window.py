@@ -6,14 +6,14 @@ semi-transparent white toolbar when image is displayed.
 from __future__ import annotations
 import logging
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QKeyEvent, QPixmap
+from PySide6.QtGui import QKeyEvent, QPixmap, QIcon, QColor
 from PySide6.QtCore import QPointF
-from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QLabel, QVBoxLayout, QHBoxLayout, QPushButton, QWidget,
     QGraphicsBlurEffect, QGraphicsDropShadowEffect,
 )
 from slideshow.controller import PlaybackController, State
+from slideshow.icon import get_icon_path
 from slideshow.styles import SLIDESHOW_QSS
 
 log = logging.getLogger(__name__)
@@ -33,6 +33,7 @@ class SlideshowWindow(QWidget):
         super().__init__(parent)
         self._controller = controller
         self.setWindowTitle("Picture Slideshow")
+        self.setWindowIcon(QIcon(str(get_icon_path())))
         self.setObjectName("slideshowRoot")
 
         # Image label fills the whole window (transparent so gradient shows when empty)

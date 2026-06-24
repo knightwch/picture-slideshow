@@ -92,6 +92,15 @@ def test_central_widget_has_config_root_object_name(cfg_window, qtbot):
     assert win.centralWidget().objectName() == "configRoot"
 
 
+def test_window_icon_is_set(cfg_window, qtbot):
+    """ConfigWindow must have a non-null window icon (from assets/icon.ico)."""
+    from PySide6.QtGui import QIcon
+    win, _, _, _, _ = cfg_window
+    icon = win.windowIcon()
+    assert isinstance(icon, QIcon)
+    assert not icon.isNull()
+
+
 def test_toolbar_panel_has_drop_shadow(cfg_window, qtbot):
     """_toolbar_panel must have QGraphicsDropShadowEffect for 'elevated glass' depth.
     NOT blur — blur would also blur the buttons inside."""

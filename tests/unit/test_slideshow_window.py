@@ -172,3 +172,12 @@ def test_loading_card_has_blur_effect(slideshow, qtbot):
     effect = win._loading_card.graphicsEffect()
     assert isinstance(effect, QGraphicsBlurEffect)
     assert effect.blurRadius() == 15
+
+
+def test_window_icon_is_set(slideshow, qtbot):
+    """SlideshowWindow must have a non-null window icon (from assets/icon.ico)."""
+    from PySide6.QtGui import QIcon
+    win, _, _ = slideshow
+    icon = win.windowIcon()
+    assert isinstance(icon, QIcon)
+    assert not icon.isNull()
