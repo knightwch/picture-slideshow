@@ -1,12 +1,54 @@
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
 *.egg-info/
+.eggs/
+.installed.cfg
+*.egg
+
+# Virtual environments
 .venv/
 venv/
+env/
+ENV/
+
+# Build / distribution
 build/
 dist/
 *.spec.bak
+*.exe
+
+# Testing / coverage
 .pytest_cache/
 .coverage
 htmlcov/
-tests/fixtures/images/*.tmp
+.tox/
+.nox/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Session / tooling artifacts (NOT part of the app)
+.claude/
+.brainstorm/
+.superpowers/
+
+# Runtime logs (created at %APPDATA%\PictureSlideshow\logs\app.log)
+*.log
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Local secrets / env
+.env
+.env.local
+*.pem

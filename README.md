@@ -1,172 +1,188 @@
 # Picture Slideshow
 
-Windows 图片轮播软件，长时间稳定运行，配置持久化。PySide6 + Python 3.10+。
+<div align="center">
 
-## 功能
+![Icon](assets/icon.png)
 
-- 图片批量选择（文件 / 文件夹）
-- 上下箭头 / 拖拽调整播放顺序
-- 可配置间隔时间（1-3600 秒）
-- 全屏循环播放（拉伸到屏幕分辨率）
-- 横屏 / 竖屏自适应
-- LRU 缓存（容量 3）保证长时间运行内存稳定
-- 配置自动持久化（JSON 格式）
-- 重启后自动恢复上次的播放列表和位置
-- 跳过损坏 / 缺失的图片，不中断轮播
+**A lightweight, persistent-config image slideshow for Windows.**
 
-## 系统要求
+Glassmorphism UI · LRU image cache · Auto-restore on launch · Single-file exe
 
-- Windows 10 / 11（开发模式可运行于 Linux / macOS）
-- Python 3.10+（推荐 3.14）
-- 显示器分辨率不限（自动全屏拉伸）
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
+[![PySide6](https://img.shields.io/badge/PySide6-6.6%2B-green)](https://doc.qt.io/qtforpython-6/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078d4)](https://www.microsoft.com/windows/)
 
-## 开发
+</div>
+
+---
+
+## ✨ Features
+
+- 📁 **Batch import** — add individual files or whole folders at once
+- 🎬 **Manual ordering** — drag-and-drop or up/down arrow buttons
+- ⏱️ **Configurable interval** — 1 to 3600 seconds per slide
+- 🖥️ **Fullscreen loop** — auto-stretches to any resolution (portrait/landscape)
+- 💾 **Persistent config** — JSON in `%APPDATA%\PictureSlideshow\config.json`, auto-restored on launch
+- 🧠 **LRU image cache** — bounded memory (capacity 3), safe for weeks-long continuous runs
+- 🛡️ **Auto-skip corrupt images** — never interrupts the slideshow
+- ⌨️ **Keyboard-first** — see shortcuts below
+- 🎨 **Glassmorphism UI** — blue→cyan gradient, frosted panels, drop-shadow depth (v0.2+)
+
+## 📸 Screenshots
+
+Coming soon — run the app to see the live UI.
+
+## 🚀 Quick Start
+
+### Option 1: Download the prebuilt exe (easiest)
+
+> Download `picture-slideshow.exe` from [Releases](../../releases). Double-click to run. No Python required.
+
+### Option 2: Run from source
 
 ```bash
+git clone https://github.com/knightwch/picture-slideshow.git
+cd picture-slideshow
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate          # Windows
 pip install -e ".[dev]"
+py -3.14 main.py                # or just: python main.py
 ```
 
-## 运行
-
-开发模式：
-```bash
-py -3.14 main.py
-```
-
-打包后：
-```bash
-dist\picture-slideshow.exe
-```
-
-## 测试
+### Option 3: Build your own exe
 
 ```bash
-py -3.14 -m pytest -v
+pip install -e ".[dev]"
+pyinstaller slideshow.spec
+# → dist/picture-slideshow.exe (~47 MB)
 ```
 
-当前测试：55 passed（50 单元 + 5 集成）
+## ⌨️ Keyboard Shortcuts (during slideshow)
 
-## 打包为单 exe
-
-```bash
-py -3.14 -m PyInstaller slideshow.spec
-```
-
-产物：`dist/picture-slideshow.exe`（约 47MB），双击即可运行。
-
-## v0.2.0 视觉升级
-
-应用玻璃态 (Glassmorphism) 设计 + 蓝青渐变 (`#2193b0 → #6dd5ed`)：
-
-- **ConfigWindow**：蓝青渐变背景，玻璃态工具栏 / 列表面板 / 按钮
-- **SlideshowWindow**：无图时显示渐变背景 + 📷 加载卡片；播放时玻璃态控件栏
-- 圆角统一 8-12px，半透明白色面板
-
-### v0.2.1 视觉微调
-
-- 真实模糊 (`QGraphicsBlurEffect`)：工具栏 / 列表面板 / 加载卡片 / 顶部控件栏
-- 文字改用深青色 `#0d3a4a`，对比度大幅提升
-- 面板不透明度上调 (0.18 → 0.35-0.45)，磨砂玻璃质感更明显
-- 主 CTA 反色（深青底白字），状态文字加玻璃胶囊背景
-- 测试覆盖：62 个（55 旧 + 7 新增回归）
-
-## 快捷键（播放中）
-
-| 键 | 动作 |
+| Key | Action |
 |---|---|
-| `ESC` / `Q` / 双击 | 退出全屏，回到配置 |
-| `Space` | 暂停 / 继续 |
-| `→` | 下一张 |
-| `←` | 上一张 |
-| 鼠标移到顶部 | 显示控件栏 |
+| `ESC` / `Q` / Double-click | Exit fullscreen, return to config |
+| `Space` | Pause / Resume |
+| `→` | Next image |
+| `←` | Previous image |
+| Mouse near top | Reveal toolbar (auto-hides after 3s) |
 
-## 首次运行后如何修改配置
+## 📂 Config & Data Locations
 
-应用启动后，所有配置自动保存到本地。你可以用 **3 种方式** 修改：
+| What | Path |
+|---|---|
+| Config | `%APPDATA%\PictureSlideshow\config.json` |
+| Logs | `%APPDATA%\PictureSlideshow\logs\app.log` (rotating, 3 backups × 5 MB) |
 
-### 方式 1：图形界面（推荐）
+## 🛠️ Editing Config After First Run
 
-正常退出全屏（按 `ESC` / `Q` / 双击，或点控件栏"退出"按钮）后，会回到配置窗口：
+You have **three options** to modify the running config:
 
-- 工具栏：添加文件 / 添加文件夹 / 上移 / 下移 / 删除 / 清空
-- 间隔 SpinBox：直接修改（1-3600 秒）
-- 列表项拖拽或上下箭头调整顺序
-- 修改后 **立即自动保存**，无需手动操作
+### 1. GUI (recommended)
+Press `ESC` / `Q` / double-click during playback to return to the config window. Use the toolbar to add/remove files, reorder, and change the interval. Changes auto-save.
 
-### 方式 2：直接编辑 JSON 文件
+### 2. Edit `config.json` directly
+1. **Close the app first** (otherwise your edits get overwritten)
+2. Open `%APPDATA%\PictureSlideshow\config.json` in any editor
+3. Modify `playlist`, `interval_seconds`, or `last_index`
+4. Save and relaunch
 
-配置文件路径：
+### 3. Reset
+Delete the entire `%APPDATA%\PictureSlideshow` folder to start fresh.
 
-```
-%APPDATA%\PictureSlideshow\config.json
-```
-
-打开资源管理器，地址栏粘贴上面的路径回车就能看到。文件内容示例：
+### Config schema
 
 ```json
 {
   "version": 1,
   "playlist": [
-    "C:\\Users\\你的用户名\\Pictures\\photo1.jpg",
-    "D:\\广告素材\\ad-1920x1080.png"
+    "C:\\Users\\you\\Pictures\\photo1.jpg",
+    "D:\\ads\\banner-1920x1080.png"
   ],
   "interval_seconds": 5,
   "last_index": 0
 }
 ```
 
-字段说明：
+If `config.json` is corrupted, the app auto-backs it up as `config.json.bak.<timestamp>` and starts with defaults — no crash.
 
-| 字段 | 含义 |
-|---|---|
-| `playlist` | 图片绝对路径列表（顺序即播放顺序） |
-| `interval_seconds` | 切换间隔（秒），范围 1-3600 |
-| `last_index` | 上次播放到的索引（重启后从这里继续） |
-| `version` | 配置格式版本（当前为 1） |
+## 🖼️ Supported Image Formats
 
-**编辑步骤：**
+JPG / PNG / BMP / GIF (static) / WebP
 
-1. **关闭应用**（重要！编辑前必须先关闭，否则会被覆盖）
-2. 用记事本 / VSCode 打开 `config.json`
-3. 修改 `playlist` 路径、`interval_seconds` 或 `last_index`
-4. 保存
-5. 重新启动应用，新配置生效
+## 🧪 Testing
 
-### 方式 3：重置配置
+```bash
+py -3.14 -m pytest -v
+```
 
-如果想清空所有配置重新开始：
+Currently **64 tests pass** (62 unit + 5 integration).
 
-1. 关闭应用
-2. 删除整个目录：`%APPDATA%\PictureSlideshow`
-3. 重新启动应用 → 显示空配置窗口
+## 🏗️ Architecture
 
-### 日志位置
+```
++--------------------+        +-------------------------+
+|   ConfigWindow     |        |   SlideshowWindow       |
+| (playlist, settings)|       | (fullscreen viewer)     |
++--------+-----------+        +------------+------------+
+         |                              |
+         v                              v
++----------------------------------------------------------------+
+|                    PlaybackController                          |
+|  - State machine (IDLE / PLAYING / PAUSED / SHUTDOWN)          |
+|  - QTimer-driven auto-advance                                  |
++--------+-----------------------------+-------------------------+
+         |                             |
+         v                             v
++----------------+         +-------------------------+
+|  ImageCache    |         |     ConfigStore         |
+| (LRU, cap=3)   |         | (JSON atomic write)     |
++----------------+         +-------------------------+
+```
 
-- 日志：`%APPDATA%\PictureSlideshow\logs\app.log`（轮转 3 个备份，单文件 5MB）
+- **UI layer** — pure presentation; signals/slots only
+- **Control layer** — `PlaybackController` (no Qt UI deps, fully unit-testable)
+- **Data layer** — `ImageCache` (LRU) + `ConfigStore` (atomic JSON I/O)
 
-如果应用异常，查看此文件获取详细错误信息。
+See `docs/design-specs/` for full design specs and `docs/design-plans/` for implementation plans.
 
-### 配置文件损坏恢复
+## 🎨 Visual Design (v0.2+)
 
-如果 `config.json` 被损坏（例如手动编辑出错）：
+Glassmorphism design system applied throughout:
 
-- 应用启动时会自动备份损坏文件为 `config.json.bak.YYYYMMDD-HHMMSS`
-- 然后用默认空配置启动（不会崩溃）
-- 你可以重新添加图片，或用备份文件恢复
+- Blue→cyan gradient background (`#2193b0 → #6dd5ed`)
+- Frosted glass panels (`QGraphicsDropShadowEffect` for depth)
+- Real blur on display-only widgets (loading card) — interactive panels use shadow instead to keep buttons sharp
+- Dark teal text (`#0d3a4a`) for high contrast on light panels
+- 8–12 px rounded corners throughout
+- Inverted primary CTA (dark teal bg + white text) for visual hierarchy
 
-## 支持的图片格式
+The app icon (`assets/icon.ico`) is generated programmatically via `tools/generate_icon.py` — easy to recolor or rebrand.
 
-JPG / PNG / BMP / GIF（静态）/ WebP
+## ⚠️ Known Limitations
 
-## 已知限制
+- Loop mode only (no random / ping-pong / single-play)
+- Single-monitor only (no multi-screen independent playback)
+- No image editing (crop / rotate / filter)
+- No RAW / TIFF / HEIC support
+- Windows-first (PySide6 itself is cross-platform, but config paths assume `%APPDATA%`)
 
-- 仅全部循环播放（不支持随机 / 单向 / 来回）
-- 不包含图片编辑功能（裁剪 / 旋转 / 滤镜）
-- 仅支持单显示器，不支持多屏独立播放
-- 不支持 RAW / TIFF / HEIC 格式
+## 🤝 Contributing
 
-## 验收清单
+Issues and pull requests welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) (TODO) for guidelines.
 
-参考 `docs/superpowers/specs/2026-06-23-acceptance-checklist.md`。
+Before opening a PR:
+1. `py -3.14 -m pytest -v` — all 64 tests must pass
+2. Add tests for any new functionality
+3. Update README if you change user-facing behavior
+
+## 📜 License
+
+[MIT](LICENSE) — Copyright © 2026 knightwch
+
+## 🙏 Acknowledgments
+
+- [PySide6](https://doc.qt.io/qtforpython-6/) — Qt for Python bindings
+- [Pillow](https://pillow.readthedocs.io/) — image loading
+- [PyInstaller](https://www.pyinstaller.org/) — single-file exe packaging
