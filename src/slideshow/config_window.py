@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QListWidget, QListWidgetItem, QPushButton, QSpinBox,
     QFileDialog, QLabel, QStatusBar, QMessageBox,
+    QGraphicsBlurEffect,
 )
 from slideshow.config import Config
 from slideshow.config_store import ConfigStore
@@ -81,6 +82,11 @@ class ConfigWindow(QMainWindow):
         self._act_clear.clicked.connect(self._on_clear)
         self._btn_start.clicked.connect(self._on_start)
 
+        # Glassmorphism blur effect on toolbar panel
+        self._toolbar_panel.setGraphicsEffect(
+            QGraphicsBlurEffect(self._toolbar_panel, blurRadius=15)
+        )
+
         layout.addWidget(self._toolbar_panel)
 
         # --- List panel (glass card wrapping QListWidget) ---
@@ -95,6 +101,11 @@ class ConfigWindow(QMainWindow):
         self._list_widget.setDragDropMode(QListWidget.InternalMove)
         self._list_widget.model().rowsMoved.connect(self._on_rows_reordered)
         list_layout.addWidget(self._list_widget)
+
+        # Glassmorphism blur effect on list panel
+        self._list_panel.setGraphicsEffect(
+            QGraphicsBlurEffect(self._list_panel, blurRadius=15)
+        )
 
         layout.addWidget(self._list_panel, 1)
 

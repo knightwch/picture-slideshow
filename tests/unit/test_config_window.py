@@ -90,3 +90,21 @@ def test_central_widget_has_config_root_object_name(cfg_window, qtbot):
     """centralWidget must have objectName='configRoot' for gradient bg."""
     win, _, _, _, _ = cfg_window
     assert win.centralWidget().objectName() == "configRoot"
+
+
+def test_toolbar_panel_has_blur_effect(cfg_window, qtbot):
+    """_toolbar_panel must have QGraphicsBlurEffect for true glassmorphism."""
+    from PySide6.QtWidgets import QGraphicsBlurEffect
+    win, _, _, _, _ = cfg_window
+    effect = win._toolbar_panel.graphicsEffect()
+    assert isinstance(effect, QGraphicsBlurEffect)
+    assert effect.blurRadius() == 15
+
+
+def test_list_panel_has_blur_effect(cfg_window, qtbot):
+    """_list_panel must have QGraphicsBlurEffect for true glassmorphism."""
+    from PySide6.QtWidgets import QGraphicsBlurEffect
+    win, _, _, _, _ = cfg_window
+    effect = win._list_panel.graphicsEffect()
+    assert isinstance(effect, QGraphicsBlurEffect)
+    assert effect.blurRadius() == 15

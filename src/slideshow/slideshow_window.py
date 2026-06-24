@@ -9,6 +9,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeyEvent, QPixmap
 from PySide6.QtWidgets import (
     QLabel, QVBoxLayout, QHBoxLayout, QPushButton, QWidget,
+    QGraphicsBlurEffect,
 )
 from slideshow.controller import PlaybackController, State
 from slideshow.styles import SLIDESHOW_QSS
@@ -42,14 +43,18 @@ class SlideshowWindow(QWidget):
         self._loading_card.setObjectName("loadingCard")
         self._loading_card.setAlignment(Qt.AlignCenter)
         self._loading_card.setStyleSheet(
-            "background: rgba(255, 255, 255, 0.12);"
-            "border: 1px solid rgba(255, 255, 255, 0.25);"
-            "border-radius: 10px;"
-            "color: rgba(255, 255, 255, 0.90);"
-            "font-size: 13px;"
-            "font-weight: 500;"
+            "background: rgba(255, 255, 255, 0.40);"
+            "border: 1px solid rgba(255, 255, 255, 0.55);"
+            "border-radius: 12px;"
+            "color: #0d3a4a;"
+            "font-size: 14px;"
+            "font-weight: 600;"
+            "padding: 20px;"
         )
         self._loading_card.hide()
+        self._loading_card.setGraphicsEffect(
+            QGraphicsBlurEffect(self._loading_card, blurRadius=15)
+        )
 
         # Top glass toolbar (initially hidden, floats on top)
         self._toolbar = QWidget(self)
@@ -68,6 +73,9 @@ class SlideshowWindow(QWidget):
         toolbar_layout.addStretch(1)
         toolbar_layout.addWidget(self._btn_exit)
         self._toolbar.hide()
+        self._toolbar.setGraphicsEffect(
+            QGraphicsBlurEffect(self._toolbar, blurRadius=20)
+        )
 
         # Status text (bottom)
         self._status_text = QLabel(self)

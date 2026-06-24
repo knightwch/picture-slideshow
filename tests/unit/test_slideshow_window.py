@@ -152,3 +152,21 @@ def test_image_label_no_hardcoded_black_background(slideshow, qtbot):
     assert "background-color: black" not in qss
     # _label is inside win, not directly the root
     assert win._label.parent() is win
+
+
+def test_toolbar_has_blur_effect(slideshow, qtbot):
+    """_toolbar must have QGraphicsBlurEffect for true glassmorphism."""
+    from PySide6.QtWidgets import QGraphicsBlurEffect
+    win, _, _ = slideshow
+    effect = win._toolbar.graphicsEffect()
+    assert isinstance(effect, QGraphicsBlurEffect)
+    assert effect.blurRadius() == 20
+
+
+def test_loading_card_has_blur_effect(slideshow, qtbot):
+    """_loading_card must have QGraphicsBlurEffect for true glassmorphism."""
+    from PySide6.QtWidgets import QGraphicsBlurEffect
+    win, _, _ = slideshow
+    effect = win._loading_card.graphicsEffect()
+    assert isinstance(effect, QGraphicsBlurEffect)
+    assert effect.blurRadius() == 15
