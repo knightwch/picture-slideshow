@@ -17,6 +17,38 @@ Glassmorphism UI · LRU image cache · Auto-restore on launch · Single-file exe
 
 ---
 
+## 🇨🇳 中文介绍
+
+一款轻量、配置持久化的 Windows 图片轮播软件。
+
+**核心特性**
+
+- 📁 **批量导入** —— 单文件或整文件夹一次性添加
+- 🎬 **手动排序** —— 拖拽或上下箭头按钮调整顺序
+- ⏱️ **可配置间隔** —— 每张幻灯片 1~3600 秒
+- 🖥️ **全屏循环** —— 自适应任意分辨率（横屏/竖屏）
+- 💾 **配置持久化** —— JSON 存储于 `%APPDATA%\PictureSlideshow\config.json`，启动时自动恢复
+- 🧠 **LRU 图像缓存** —— 容量 3，内存有界，适合长时间运行
+- 🛡️ **自动跳过损坏图片** —— 永不中断播放
+- ⌨️ **键盘优先** —— 常用操作均支持快捷键
+- 🎨 **玻璃拟态 UI** —— 蓝青渐变、毛玻璃面板、阴影层次（v0.2+）
+
+**技术栈**：Python 3.10+ · PySide6 6.6+ · Pillow 10+
+
+**架构**
+
+- **UI 层**：双窗口（配置窗口 + 全屏播放窗口），纯展示，信号/槽解耦
+- **控制层**：`PlaybackController` 状态机（IDLE / PLAYING / PAUSED / SHUTDOWN），不依赖 Qt UI，完全可单元测试
+- **数据层**：`ImageCache`（LRU，容量 3）+ `ConfigStore`（JSON 原子写入）
+
+**测试**：64 个测试全部通过（59 单元 + 5 集成），CI 在 Windows 环境下跨 Python 3.10~3.13 验证。
+
+**打包**：PyInstaller 单文件 exe，约 47 MB，零依赖运行。
+
+> 完整文档请参考下方英文部分。详细设计规范见 `docs/design-specs/`，实现计划见 `docs/design-plans/`。
+
+---
+
 ## ✨ Features
 
 - 📁 **Batch import** — add individual files or whole folders at once
@@ -117,7 +149,7 @@ JPG / PNG / BMP / GIF (static) / WebP
 py -3.14 -m pytest -v
 ```
 
-Currently **64 tests pass** (62 unit + 5 integration).
+Currently **64 tests pass** (59 unit + 5 integration).
 
 ## 🏗️ Architecture
 
