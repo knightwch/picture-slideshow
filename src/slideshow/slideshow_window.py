@@ -7,9 +7,11 @@ from __future__ import annotations
 import logging
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeyEvent, QPixmap
+from PySide6.QtCore import QPointF
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QLabel, QVBoxLayout, QHBoxLayout, QPushButton, QWidget,
-    QGraphicsBlurEffect,
+    QGraphicsBlurEffect, QGraphicsDropShadowEffect,
 )
 from slideshow.controller import PlaybackController, State
 from slideshow.styles import SLIDESHOW_QSS
@@ -73,8 +75,14 @@ class SlideshowWindow(QWidget):
         toolbar_layout.addStretch(1)
         toolbar_layout.addWidget(self._btn_exit)
         self._toolbar.hide()
+        # Drop shadow for "elevated glass" feel (NOT blur — blur would blur buttons)
         self._toolbar.setGraphicsEffect(
-            QGraphicsBlurEffect(self._toolbar, blurRadius=20)
+            QGraphicsDropShadowEffect(
+                self._toolbar,
+                blurRadius=16,
+                offset=QPointF(0, 3),
+                color=QColor(0, 0, 0, 50),
+            )
         )
 
         # Status text (bottom)

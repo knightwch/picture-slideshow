@@ -92,19 +92,20 @@ def test_central_widget_has_config_root_object_name(cfg_window, qtbot):
     assert win.centralWidget().objectName() == "configRoot"
 
 
-def test_toolbar_panel_has_blur_effect(cfg_window, qtbot):
-    """_toolbar_panel must have QGraphicsBlurEffect for true glassmorphism."""
-    from PySide6.QtWidgets import QGraphicsBlurEffect
+def test_toolbar_panel_has_drop_shadow(cfg_window, qtbot):
+    """_toolbar_panel must have QGraphicsDropShadowEffect for 'elevated glass' depth.
+    NOT blur — blur would also blur the buttons inside."""
+    from PySide6.QtWidgets import QGraphicsDropShadowEffect
     win, _, _, _, _ = cfg_window
     effect = win._toolbar_panel.graphicsEffect()
-    assert isinstance(effect, QGraphicsBlurEffect)
-    assert effect.blurRadius() == 15
+    assert isinstance(effect, QGraphicsDropShadowEffect)
+    assert effect.blurRadius() == 12
 
 
-def test_list_panel_has_blur_effect(cfg_window, qtbot):
-    """_list_panel must have QGraphicsBlurEffect for true glassmorphism."""
-    from PySide6.QtWidgets import QGraphicsBlurEffect
+def test_list_panel_has_drop_shadow(cfg_window, qtbot):
+    """_list_panel must have QGraphicsDropShadowEffect for 'elevated glass' depth."""
+    from PySide6.QtWidgets import QGraphicsDropShadowEffect
     win, _, _, _, _ = cfg_window
     effect = win._list_panel.graphicsEffect()
-    assert isinstance(effect, QGraphicsBlurEffect)
-    assert effect.blurRadius() == 15
+    assert isinstance(effect, QGraphicsDropShadowEffect)
+    assert effect.blurRadius() == 16

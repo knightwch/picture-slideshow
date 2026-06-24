@@ -154,17 +154,19 @@ def test_image_label_no_hardcoded_black_background(slideshow, qtbot):
     assert win._label.parent() is win
 
 
-def test_toolbar_has_blur_effect(slideshow, qtbot):
-    """_toolbar must have QGraphicsBlurEffect for true glassmorphism."""
-    from PySide6.QtWidgets import QGraphicsBlurEffect
+def test_toolbar_has_drop_shadow(slideshow, qtbot):
+    """_toolbar must have QGraphicsDropShadowEffect for 'elevated glass' depth.
+    NOT blur — blur would also blur the buttons inside."""
+    from PySide6.QtWidgets import QGraphicsDropShadowEffect
     win, _, _ = slideshow
     effect = win._toolbar.graphicsEffect()
-    assert isinstance(effect, QGraphicsBlurEffect)
-    assert effect.blurRadius() == 20
+    assert isinstance(effect, QGraphicsDropShadowEffect)
+    assert effect.blurRadius() == 16
 
 
 def test_loading_card_has_blur_effect(slideshow, qtbot):
-    """_loading_card must have QGraphicsBlurEffect for true glassmorphism."""
+    """_loading_card must have QGraphicsBlurEffect — it has no interactive children,
+    so blur is safe and creates an atmospheric frosted feel."""
     from PySide6.QtWidgets import QGraphicsBlurEffect
     win, _, _ = slideshow
     effect = win._loading_card.graphicsEffect()

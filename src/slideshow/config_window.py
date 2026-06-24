@@ -6,13 +6,13 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 from typing import Callable, Optional
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtCore import Qt, QSize, QPointF
+from PySide6.QtGui import QIcon, QPixmap, QColor
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QListWidget, QListWidgetItem, QPushButton, QSpinBox,
     QFileDialog, QLabel, QStatusBar, QMessageBox,
-    QGraphicsBlurEffect,
+    QGraphicsDropShadowEffect,
 )
 from slideshow.config import Config
 from slideshow.config_store import ConfigStore
@@ -82,9 +82,14 @@ class ConfigWindow(QMainWindow):
         self._act_clear.clicked.connect(self._on_clear)
         self._btn_start.clicked.connect(self._on_start)
 
-        # Glassmorphism blur effect on toolbar panel
+        # Subtle drop shadow for "elevated glass" feel (NOT blur — blur would blur buttons)
         self._toolbar_panel.setGraphicsEffect(
-            QGraphicsBlurEffect(self._toolbar_panel, blurRadius=15)
+            QGraphicsDropShadowEffect(
+                self._toolbar_panel,
+                blurRadius=12,
+                offset=QPointF(0, 2),
+                color=QColor(0, 0, 0, 40),
+            )
         )
 
         layout.addWidget(self._toolbar_panel)
@@ -102,9 +107,14 @@ class ConfigWindow(QMainWindow):
         self._list_widget.model().rowsMoved.connect(self._on_rows_reordered)
         list_layout.addWidget(self._list_widget)
 
-        # Glassmorphism blur effect on list panel
+        # Subtle drop shadow for "elevated glass" feel (NOT blur — blur would blur list items)
         self._list_panel.setGraphicsEffect(
-            QGraphicsBlurEffect(self._list_panel, blurRadius=15)
+            QGraphicsDropShadowEffect(
+                self._list_panel,
+                blurRadius=16,
+                offset=QPointF(0, 2),
+                color=QColor(0, 0, 0, 40),
+            )
         )
 
         layout.addWidget(self._list_panel, 1)
